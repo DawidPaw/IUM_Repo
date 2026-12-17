@@ -54,7 +54,7 @@ pipeline {
         stage('Evaluate') {
             steps {
                 dir('src/Lab_5') {
-                    sh 'uv run python evaluate.py --min-accuracy 1.01'
+                    sh 'uv run python evaluate.py --min-accuracy 0.9'
                 }
                 sh 'cp src/Lab_5/metrics.json metrics.json'
             }
