@@ -5,6 +5,9 @@ pipeline {
             args '-u root'
         }
     }
+    parameters {
+        string(name: 'MAX_ITER', defaultValue: '200', description: 'Maksymalna liczba iteracji dla LogisticRegression')
+    }
     stages {
         stage('Checkout') {
             steps {
@@ -33,18 +36,33 @@ pipeline {
                 }
             }
         }
+        stage('Data prep') {
+            steps {
+                dir('src/Lab_5') {
+                    sh 'uv run python data_prep.py'
+                }
+            }
+        }
         stage('Train') {
             steps {
                 dir('src/Lab_5') {
-                    sh 'uv run python train.py'
+                    sh "uv run python train.py --max-iter ${params.MAX_ITER ?: '200'}"
                 }
                 sh 'cp src/Lab_5/models/model.joblib model.pkl'
+            }
+        }
+        stage('Evaluate') {
+            steps {
+                dir('src/Lab_5') {
+                    sh 'uv run python evaluate.py --min-accuracy 1.01'
+                }
+                sh 'cp src/Lab_5/metrics.json metrics.json'
             }
         }
     }
     post {
         success {
-            archiveArtifacts artifacts: 'model.pkl'
+            archiveArtifacts artifacts: 'model.pkl, metrics.json'
         }
     }
 }
