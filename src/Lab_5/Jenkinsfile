@@ -33,5 +33,18 @@ pipeline {
                 }
             }
         }
+        stage('Train') {
+            steps {
+                dir('src/Lab_5') {
+                    sh 'uv run python train.py'
+                }
+                sh 'cp src/Lab_5/models/model.joblib model.pkl'
+            }
+        }
+    }
+    post {
+        success {
+            archiveArtifacts artifacts: 'model.pkl'
+        }
     }
 }
