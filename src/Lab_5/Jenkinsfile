@@ -1,0 +1,37 @@
+pipeline {
+    agent {
+        docker {
+            image 'ml-pipeline:1.0'
+            args '-u root'
+        }
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                dir('src/Lab_5') {
+                    sh 'uv pip install --system -r requirements.txt'
+                }
+            }
+        }
+        stage('Lint') {
+            steps {
+                dir('src/Lab_5') {
+                    sh 'uv run ruff format --check .'
+                    sh 'uv run ruff check .'
+                }
+            }
+        }
+        stage('Test') {
+            steps {
+                dir('src/Lab_5') {
+                    sh 'uv run pytest'
+                }
+            }
+        }
+    }
+}

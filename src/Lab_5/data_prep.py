@@ -1,4 +1,5 @@
 import os
+
 from dotenv import load_dotenv
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
@@ -16,10 +17,10 @@ def load_data():
 def split_data(X, y, test_size=None, random_state=None):
     # Jeśli nie podano argumentów, pobieramy je z .env
     if test_size is None:
-        test_size = float(os.getenv("TEST_SIZE", 0.2))
+        test_size = float(os.getenv("TEST_SIZE", "0.2"))
     if random_state is None:
-        random_state = int(os.getenv("RANDOM_SEED", 42))
+        random_state = int(os.getenv("RANDOM_SEED", "42"))
 
-    return train_test_split(X, y, test_size=test_size, random_state=random_state, stratify=y)
-
-
+    return train_test_split(
+        X, y, test_size=test_size, random_state=random_state, stratify=y
+    )

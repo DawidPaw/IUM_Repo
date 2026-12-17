@@ -1,5 +1,6 @@
 import joblib
 from sklearn.metrics import accuracy_score, classification_report
+
 from data_prep import load_data, split_data
 
 if __name__ == "__main__":
@@ -22,7 +23,3 @@ if __name__ == "__main__":
     with open("wyniki.txt", "w", encoding="utf-8") as f:
         f.write(wynik)
     print("Zapisano wyniki do pliku wyniki.txt")
-
-
-
-    

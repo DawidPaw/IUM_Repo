@@ -4,6 +4,9 @@ FROM python:3.11-slim
 # ustawienie katalogu roboczego
 WORKDIR /app
 
+# instalacja uv do zarządzania pakietami
+RUN pip install --no-cache-dir uv
+
 # kopiowanie zależności
 COPY requirements.txt .
 
