@@ -1,0 +1,48 @@
+services:
+  # usługa do trenowania i oceny modelu
+  train:
+    # budowanie obrazu z naszego Dockerfile
+    build: .
+    # zmienne środowiskowe dla treningu
+    env_file:
+      - .env.train
+    # podpięcie folderów z komputera, żeby model zapisał się na dysku
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    # limit pamięci RAM dla treningu
+    mem_limit: 512m
+    # trening, ewaluacja i prosty serwer na porcie 5000, żeby druga usługa mogła sprawdzić gotowość
+    command: sh -c "python -u train.py && python -u evaluate.py && echo 'Trening gotowy, nasluchuje na porcie 5000...' && python -u -m http.server 5000"
+
+  # serwer HTTP pokazujący folder z zapisanym modelem
+  results:
+    image: python:3.11-slim
+    working_dir: /results
+    volumes:
+      # folder z modelami w trybie tylko do odczytu
+      - ./models:/results:ro
+    # udostępnienie portu 8080 na przeglądarkę
+    ports:
+      - "8080:8080"
+    # uruchomienie dopiero po usłudze train
+    depends_on:
+      - train
+    # sprawdzenie czy usługa train odpowiada w sieci po nazwie, a potem start serwera
+    command:
+      - python
+      - -u
+      - -c
+      - |
+        import os, time, socket, urllib.request
+        print("Sprawdzam dostepnosc uslugi 'train' w sieci Docker Compose...")
+        while True:
+            try:
+                ip = socket.gethostbyname("train")
+                with urllib.request.urlopen("http://train:5000", timeout=2) as r:
+                    print(f"Polaczono z http://train:5000 (IP: {ip}), status HTTP: {r.status}")
+                    break
+            except Exception:
+                print("Usluga train jeszcze nie gotowa, czekam 2 s...")
+                time.sleep(2)
+        os.execvp("python", ["python", "-u", "-m", "http.server", "8080"])

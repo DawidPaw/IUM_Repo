@@ -1,0 +1,49 @@
+name: CI
+
+# wyzwalacze
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    # obraz z lab 4/5
+    container:
+      image: python:3.11-slim
+    defaults:
+      run:
+        working-directory: src/Lab_6
+
+    steps:
+      # pobranie kodu
+      - uses: actions/checkout@v4
+
+      # cache zależności
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: src/Lab_6/.venv
+          key: venv-${{ hashFiles('src/Lab_6/requirements.txt') }}
+
+      # instalacja bibliotek
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+      # testy (fail fast)
+      - run: .venv/bin/python -m pytest
+
+      # trening modelu z parametrami i sekretem
+      - run: .venv/bin/python train.py
+        env:
+          TEST_SIZE: 0.2
+          RANDOM_SEED: 42
+          MAX_ITER: 200
+          API_KEY: ${{ secrets.API_KEY }}
+
+      # zapis modelu jako artefaktu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model
+          path: src/Lab_6/models/model.joblib

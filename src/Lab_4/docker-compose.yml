@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    environment:
+      - GREETING=Witaj w Docker Compose!
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./dane_compose:/data
