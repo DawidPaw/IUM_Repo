@@ -4,7 +4,7 @@ from data_prep import load_data, split_data
 # test wczytywania danych
 def test_load_data():
     X, y = load_data()
-    assert len(X) == 0  # celowy błąd
+    assert len(X) == len(y) and len(X) > 0
 
 
 # test podziału zbioru
